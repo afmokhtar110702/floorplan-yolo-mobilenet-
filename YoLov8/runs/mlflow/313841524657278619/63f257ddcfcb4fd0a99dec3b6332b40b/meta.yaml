@@ -1,5 +1,5 @@
 artifact_uri: /home/amir/Desktop/floorplan/YoLov8/runs/mlflow/313841524657278619/63f257ddcfcb4fd0a99dec3b6332b40b/artifacts
-end_time: null
+end_time: 1771229435062
 entry_point_name: ''
 experiment_id: '313841524657278619'
 lifecycle_stage: active
@@ -9,6 +9,6 @@ source_name: ''
 source_type: 4
 source_version: ''
 start_time: 1771228202942
-status: 1
+status: 3
 tags: []
 user_id: amir
