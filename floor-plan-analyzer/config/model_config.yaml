@@ -1,0 +1,134 @@
+# Model Training Configuration
+
+# Model Architecture
+model:
+  name: "floor_plan_segmenter"
+  architecture: "unet"
+  
+  # Dual model variants
+  variants:
+    primary:
+      name: "resnet50"
+      backbone: "resnet50"
+      encoder_weights: "imagenet"
+      in_channels: 3
+      activation: "softmax"
+      target_iou: 0.85
+      description: "Accuracy-focused model"
+      
+    secondary:
+      name: "mobilenet_v2"
+      backbone: "mobilenet_v2"
+      encoder_weights: "imagenet"
+      in_channels: 3
+      activation: "softmax"
+      target_iou: 0.80
+      description: "Speed-focused model (2-3x faster)"
+  
+  # Class configuration
+  classes:
+    background: 0
+    floor: 1
+    elevator: 2
+    escalator: 3
+    stair: 4
+    parking: 5
+    atrium: 6
+    mechanical_shaft: 7
+    open_to_below: 8
+    light_well: 9
+  
+  num_classes: 10  # Including background
+
+# Training Configuration
+training:
+  # Basic settings
+  epochs: 100
+  early_stopping_patience: 15
+  
+  # Batch sizes (optimized for 24GB VRAM)
+  batch_size:
+    resnet50: 8
+    mobilenet_v2: 16
+  
+  # Optimization
+  optimizer:
+    type: "adamw"
+    lr: 0.0001
+    weight_decay: 0.0001
+    betas: [0.9, 0.999]
+  
+  scheduler:
+    type: "cosine"
+    T_max: 100
+    eta_min: 0.00001
+  
+  # Loss function
+  loss:
+    type: "combined"
+    dice_weight: 0.7
+    focal_weight: 0.3
+    focal_params:
+      alpha: 0.25
+      gamma: 2.0
+  
+  # Data loading
+  num_workers: 4
+  pin_memory: true
+  persistent_workers: true
+
+# Data Augmentation
+augmentation:
+  train:
+    - horizontal_flip:
+        p: 0.5
+    - vertical_flip:
+        p: 0.5
+    - rotate:
+        limit: 90
+        p: 0.5
+    - shift_scale_rotate:
+        shift_limit: 0.1
+        scale_limit: 0.1
+        rotate_limit: 45
+        p: 0.5
+    - brightness_contrast:
+        brightness_limit: 0.2
+        contrast_limit: 0.2
+        p: 0.5
+    - gaussian_noise:
+        var_limit: [10.0, 50.0]
+        p: 0.3
+    - blur:
+        blur_limit: 3
+        p: 0.3
+  
+  val:
+    - none  # No augmentation for validation
+
+# Validation
+validation:
+  frequency: 5  # Validate every N epochs
+  metrics:
+    - "iou"
+    - "dice"
+    - "pixel_accuracy"
+    - "f1_score"
+  save_best_metric: "iou"
+
+# Checkpointing
+checkpointing:
+  save_top_k: 3
+  save_last: true
+  monitor: "val_iou"
+  mode: "max"
+  filename: "{epoch:02d}-{val_iou:.4f}"
+
+# Mixed Precision Training
+mixed_precision:
+  enabled: true
+  precision: "16-mixed"  # Use automatic mixed precision
+
+# Hardware
+device: "cuda"  # cuda or cpu
+gpu_ids: [0]  # List of GPU IDs to use

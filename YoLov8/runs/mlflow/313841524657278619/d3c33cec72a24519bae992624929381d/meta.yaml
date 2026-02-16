@@ -1,0 +1,14 @@
+artifact_uri: /home/amir/Desktop/floorplan/YoLov8/runs/mlflow/313841524657278619/d3c33cec72a24519bae992624929381d/artifacts
+end_time: 1771228109719
+entry_point_name: ''
+experiment_id: '313841524657278619'
+lifecycle_stage: active
+run_id: d3c33cec72a24519bae992624929381d
+run_name: floorplan
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1771226375710
+status: 3
+tags: []
+user_id: amir

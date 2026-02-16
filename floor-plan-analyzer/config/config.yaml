@@ -1,0 +1,64 @@
+# General Configuration
+project:
+  name: "floor-plan-analyzer"
+  version: "0.1.0"
+  description: "AI-powered floor plan void detection"
+
+# Paths
+paths:
+  data_root: "data/"
+  raw_data: "data/raw/"
+  processed_data: "data/processed/"
+  annotations: "data/annotations/"
+  models: "models/checkpoints/"
+  logs: "logs/"
+
+# FloorPlanCAD Dataset
+dataset:
+  name: "FloorPlanCAD"
+  source: "Voxel51/FloorPlanCAD"
+  split:
+    train: 0.80
+    val: 0.15
+    test: 0.05
+  image_size: [1000, 1000]  # Original FloorPlanCAD size
+  
+  # Void classes from FloorPlanCAD
+  void_classes:
+    - "elevator"
+    - "escalator"
+    - "stair"
+    - "parking"  # Configurable
+  
+  # Custom void classes (to be annotated)
+  custom_void_classes:
+    - "atrium"
+    - "mechanical_shaft"
+    - "open_to_below"
+    - "light_well"
+
+# PDF Processing
+pdf_processing:
+  dpi: 300
+  output_format: "PNG"
+  color_mode: "RGB"
+
+# Scale Detection
+scale_detection:
+  mode: "manual"  # Phase 1: manual, Phase 2: auto
+  default_scale: "1:400"
+  scales_json: "data/annotations/scales.json"
+
+# Preprocessing
+preprocessing:
+  resize: [512, 512]  # Resize for training
+  normalize:
+    mean: [0.485, 0.456, 0.406]
+    std: [0.229, 0.224, 0.225]
+
+# Logging
+logging:
+  level: "INFO"
+  tensorboard: true
+  wandb: false
+  save_frequency: 5  # Save every N epochs
